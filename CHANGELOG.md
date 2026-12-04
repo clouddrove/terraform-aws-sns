@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Breaking
 
 - A supplied `policy` is rejected when `create_topic_policy` is `true`. Set `create_topic_policy = false` to manage the topic policy with `policy`.
-- FIFO topic names now always end in `.fifo`, including when an environment suffix is configured.
+- FIFO topic names now always end in `.fifo`, including when an environment suffix is configured. Because `.fifo` is stripped before label generation, existing FIFO topics may see an in-place `Name` tag update.
 - The minimum AWS provider version is now 6.67.0, a major-version upgrade from 5.x.
 
 ### Fixed

@@ -399,6 +399,11 @@ variable "subscribers" {
     ])
     error_message = "A subscription_role_arn is required for every firehose subscriber."
   }
+
+  validation {
+    condition     = !var.enabled || length(var.subscribers) == 0 || var.enable_topic || var.topic_arn != null
+    error_message = "subscribers requires either enable_topic = true or a non-null topic_arn when enabled is true."
+  }
 }
 
 variable "content_based_deduplication" {
@@ -437,12 +442,22 @@ variable "signature_version" {
   type        = number
   default     = null
   description = "If SignatureVersion should be 1 (SHA1) or 2 (SHA256). The signature version corresponds to the hashing algorithm used while creating the signature of the notifications, subscription confirmations, or unsubscribe confirmation messages sent by Amazon SNS."
+
+  validation {
+    condition     = var.signature_version == null ? true : contains([1, 2], var.signature_version)
+    error_message = "signature_version must be 1 or 2."
+  }
 }
 
 variable "tracing_config" {
   type        = string
   default     = null
   description = "Tracing mode of an Amazon SNS topic. Valid values: PassThrough, Active."
+
+  validation {
+    condition     = var.tracing_config == null ? true : contains(["PassThrough", "Active"], var.tracing_config)
+    error_message = "tracing_config must be PassThrough or Active."
+  }
 }
 
 variable "create_topic_policy" {

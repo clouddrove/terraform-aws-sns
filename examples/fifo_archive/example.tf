@@ -39,7 +39,9 @@ module "sns" {
   fifo_topic                  = true
   fifo_throughput_scope       = "MessageGroup"
   content_based_deduplication = true
-  archive_policy              = jsonencode({ MessageRetentionPeriod = 30 })
+  # AWS prevents destroying a FIFO topic while message archiving is active.
+  # Set archive_policy = null and apply before running terraform destroy.
+  archive_policy = jsonencode({ MessageRetentionPeriod = 30 })
 
   subscribers = {
     orders = {

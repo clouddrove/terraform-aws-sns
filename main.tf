@@ -3,7 +3,7 @@ data "aws_caller_identity" "current" {
 }
 
 locals {
-  topic_arn  = var.enable_topic ? try(aws_sns_topic.default[0].arn, null) : var.topic_arn
+  topic_arn  = !var.enabled ? null : (var.enable_topic ? try(aws_sns_topic.default[0].arn, null) : var.topic_arn)
   topic_name = var.fifo_topic && !endswith(module.labels.id, ".fifo") ? "${module.labels.id}.fifo" : module.labels.id
 
   platform_credential = var.platform_credential != null ? var.platform_credential : (
@@ -50,7 +50,7 @@ resource "aws_sns_platform_application" "default" {
 
   lifecycle {
     precondition {
-      condition     = local.platform_credential != null
+      condition     = local.platform_credential != null && trimspace(local.platform_credential) != ""
       error_message = "A platform credential must be supplied with platform_credential, gcm_key, or key when enable_sns is true."
     }
 
@@ -61,7 +61,7 @@ resource "aws_sns_platform_application" "default" {
 
     precondition {
       condition = var.apple_platform_team_id == null || (
-        contains(["APNS", "APNS_SANDBOX"], var.platform) && local.platform_principal != null
+        contains(["APNS", "APNS_SANDBOX"], var.platform) && var.platform_principal != null && trimspace(var.platform_principal) != ""
       )
       error_message = "APNS token authentication requires an APNS platform and platform_principal containing the Apple signing key ID."
     }
@@ -105,13 +105,13 @@ resource "aws_sns_topic" "default" {
 
   lifecycle {
     precondition {
-      condition     = !var.create_topic_policy || var.policy == ""
+      condition     = !var.create_topic_policy || var.policy == null || var.policy == ""
       error_message = "policy cannot be set when create_topic_policy is true; set create_topic_policy = false to use the supplied policy."
     }
 
     precondition {
-      condition     = var.fifo_topic || (var.fifo_throughput_scope == null && var.archive_policy == null)
-      error_message = "fifo_throughput_scope and archive_policy can only be configured for a FIFO topic."
+      condition     = var.fifo_topic || (var.fifo_throughput_scope == null && var.archive_policy == null && !var.content_based_deduplication)
+      error_message = "fifo_throughput_scope, archive_policy, and content_based_deduplication can only be configured for a FIFO topic."
     }
 
     precondition {

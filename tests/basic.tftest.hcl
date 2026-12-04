@@ -207,3 +207,65 @@ run "reject_unpaired_apns_token_fields" {
 
   expect_failures = [aws_sns_platform_application.default]
 }
+
+run "reject_apns_token_auth_with_certificate_fallback" {
+  command = plan
+
+  variables {
+    enable_sns               = true
+    platform                 = "APNS"
+    platform_credential      = "test-signing-key"
+    certificate              = "tests/basic.tftest.hcl"
+    apple_platform_team_id   = "TEAMID1234"
+    apple_platform_bundle_id = "com.example.mobile"
+  }
+
+  expect_failures = [aws_sns_platform_application.default]
+}
+
+run "reject_subscribers_without_topic" {
+  command = plan
+
+  variables {
+    subscribers = {
+      lambda = {
+        protocol = "lambda"
+        endpoint = "arn:aws:lambda:eu-west-1:123456789012:function:consumer"
+      }
+    }
+  }
+
+  expect_failures = [var.subscribers]
+}
+
+run "allow_subscribers_when_module_disabled" {
+  command = plan
+
+  variables {
+    enabled = false
+    subscribers = {
+      lambda = {
+        protocol = "lambda"
+        endpoint = "arn:aws:lambda:eu-west-1:123456789012:function:consumer"
+      }
+    }
+  }
+
+  assert {
+    condition     = length(aws_sns_topic_subscription.this) == 0
+    error_message = "Disabled module should not create any subscriptions."
+  }
+}
+
+run "reject_content_based_deduplication_on_standard_topic" {
+  command = plan
+
+  variables {
+    enable_topic                = true
+    create_topic_policy         = false
+    fifo_topic                  = false
+    content_based_deduplication = true
+  }
+
+  expect_failures = [aws_sns_topic.default]
+}
