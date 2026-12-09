@@ -50,7 +50,7 @@ resource "aws_sns_platform_application" "default" {
 
   lifecycle {
     precondition {
-      condition     = local.platform_credential != null && trimspace(local.platform_credential) != ""
+      condition     = try(trimspace(local.platform_credential), "") != ""
       error_message = "A platform credential must be supplied with platform_credential, gcm_key, or key when enable_sns is true."
     }
 
@@ -61,7 +61,7 @@ resource "aws_sns_platform_application" "default" {
 
     precondition {
       condition = var.apple_platform_team_id == null || (
-        contains(["APNS", "APNS_SANDBOX"], var.platform) && var.platform_principal != null && trimspace(var.platform_principal) != ""
+        contains(["APNS", "APNS_SANDBOX"], var.platform) && try(trimspace(var.platform_principal), "") != ""
       )
       error_message = "APNS token authentication requires an APNS platform and platform_principal containing the Apple signing key ID."
     }
