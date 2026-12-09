@@ -17,12 +17,14 @@ jobs:
     if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.fork == false
     uses: clouddrove/github-shared-workflows/.github/workflows/tf-diff-checks.yml@v2
     with:
-      working_directory: './examples/APNS/basic/'
+      terraform_directory: './examples/APNS/basic/'
       provider: 'aws'
       target_branch: 'master'
       aws_region: 'ca-central-1'
     secrets:
       BUILD_ROLE: ${{ secrets.BUILD_ROLE }}
+      AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
   tf-checks-APNS-complete-example:
     if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.fork == false
     uses: clouddrove/github-shared-workflows/.github/workflows/tf-diff-checks.yml@v2
